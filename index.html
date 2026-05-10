@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 7 Hook: The Color Instinct</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0f172a; color: white; }
+        .fade-in { animation: fadeIn 0.8s ease-in-out; }
+        .slide-up { animation: slideUp 0.6s ease-out forwards; opacity: 0; transform: translateY(20px); }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+        
+        /* Dynamic backgrounds based on choice */
+        .bg-choice-red { background: linear-gradient(135deg, #7f1d1d 0%, #0f172a 100%); }
+        .bg-choice-blue { background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%); }
+        .bg-choice-green { background: linear-gradient(135deg, #14532d 0%, #0f172a 100%); }
+        .bg-choice-purple { background: linear-gradient(135deg, #4c1d95 0%, #0f172a 100%); }
+        .bg-choice-pink { background: linear-gradient(135deg, #9d174d 0%, #0f172a 100%); }
+        .bg-choice-gray { background: linear-gradient(135deg, #475569 0%, #0f172a 100%); }
+        .bg-choice-white { background: linear-gradient(135deg, #f8fafc 0%, #0f172a 100%); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const scenarios = [
+            {
+                id: 1,
+                phase: "Phase 1: The Visual Hook (Activity 1)",
+                title: "The Strange Lake",
+                icon: "fas fa-water",
+                text: "You are exploring Australia and stumble upon a bright, bubblegum-pink lake. It's a 100-degree day, but the water looks incredibly strange. Do you go for a swim?",
+                choices: [
+                    { label: "Yes, dive right in!", colorClass: "bg-pink-500 hover:bg-pink-600", fact: "It's Lake Hillier! The pink color comes from microalgae. It's safe, but unexpected colors usually trigger our instinct to stay away." },
+                    { label: "No way, it looks toxic!", colorClass: "bg-slate-500 hover:bg-slate-600", fact: "Your instincts warned you about the unexpected color! But this is Lake Hillier, and its pink color is actually caused by harmless natural microalgae." }
+                ],
+                discussion: "Ask your partner: What other things are an unexpected color? How do they make you feel?"
+            },
+            {
+                id: 2,
+                phase: "Phase 2: Vocabulary Activation (Activity 2)",
+                title: "Colorful Emotions",
+                icon: "fas fa-roller-coaster",
+                text: "You are about to go on the tallest, fastest drop-tower at the theme park. Your friend backs out in fear, but you ride it. How would you describe the experience?",
+                choices: [
+                    { label: "A white-knuckle ride", colorClass: "bg-gray-200 hover:bg-white text-slate-900", fact: "Correct idiom! A 'white-knuckle ride' is terrifying but exciting. We use colors to express strong feelings!" },
+                    { label: "I'm green with envy", colorClass: "bg-green-500 hover:bg-green-600", fact: "Not quite! 'Green with envy' means you are very jealous of someone else. You want 'a white-knuckle ride'." },
+                    { label: "It's a gray area", colorClass: "bg-slate-500 hover:bg-slate-600", fact: "Not quite! 'A gray area' is an unclear rule or situation. You want 'a white-knuckle ride'." }
+                ],
+                discussion: "Ask your partner: What makes you 'see red'? How do you cheer up when you're 'feeling blue'?"
+            },
+            {
+                id: 3,
+                phase: "Phase 3: Global Symbolism Quiz (Activity 3)",
+                title: "Color Associations",
+                icon: "fas fa-globe",
+                text: "Which colors have these different meanings and associations around the world?",
+                isQuiz: true,
+                quizQuestions: [
+                    { prompt: "luxury, royalty, eating too much", options: ["Purple", "Green", "White", "Red"], correct: "Purple" },
+                    { prompt: "caring about the environment, lack of experience, spring", options: ["Purple", "Green", "White", "Red"], correct: "Green" },
+                    { prompt: "good luck, romance, weddings", options: ["Purple", "Green", "White", "Red"], correct: "Red" },
+                    { prompt: "weddings, innocence, death", options: ["Purple", "Green", "White", "Red"], correct: "White" }
+                ],
+                discussion: "Check your answers with the Factflix video! Did any of these associations surprise you?"
+            },
+            {
+                id: 4,
+                phase: "Phase 4: Biology & Evolution (Unit Theme)",
+                title: "The Survival Instinct",
+                icon: "fas fa-tree",
+                text: "You are lost in a deep forest and starving. You find a bush with two types of strange, glowing fruit. You must eat one to survive. Which do you choose?",
+                choices: [
+                    { label: "The Bright Red Fruit", colorClass: "bg-red-500 hover:bg-red-600", fact: "Red usually signals 'ripe' and 'sweet' in nature, guiding our ancestors to safe food." },
+                    { label: "The Bright Blue Fruit", colorClass: "bg-blue-500 hover:bg-blue-600", fact: "Blue food is rare in nature. Evolution gave us an instinct to avoid it, as it often signals rotting meat or poison!" }
+                ],
+                discussion: "Would you ever eat naturally blue food if you knew it was safe?"
+            },
+            {
+                id: 5,
+                phase: "Phase 5: Psychology (Unit Theme)",
+                title: "The Competitive Edge",
+                icon: "fas fa-fist-raised",
+                text: "You are in a martial arts tournament final. The referee tells you to pick your uniform color. Which gives you a psychological advantage?",
+                choices: [
+                    { label: "The Blue Uniform", colorClass: "bg-blue-600 hover:bg-blue-700", fact: "Blue is calming, but you might lose! Statistics show it doesn't give a competitive edge in combat sports." },
+                    { label: "The Red Uniform", colorClass: "bg-red-600 hover:bg-red-700", fact: "A University study showed that competitors wearing red in boxing and taekwondo win over 60% of closely matched games!" }
+                ],
+                discussion: "Do you think sports teams wearing red have an unfair advantage?"
+            }
+        ];
+
+        const App = () => {
+            const [stage, setStage] = useState(0); 
+            const [userChoices, setUserChoices] = useState([]);
+            const [bgClass, setBgClass] = useState('');
+            const [showFact, setShowFact] = useState(false);
+            const [currentChoice, setCurrentChoice] = useState(null);
+            
+            // State for the Activity 3 Quiz
+            const [quizAnswers, setQuizAnswers] = useState({});
+            const [quizSubmitted, setQuizSubmitted] = useState(false);
+
+            // Re-evaluate background class based on current choice when stage changes or when going back
+            useEffect(() => {
+                 if (stage > 0 && stage <= scenarios.length) {
+                    const currentScenario = scenarios[stage-1];
+                    
+                    if (currentScenario.isQuiz) {
+                        // Reset quiz state when entering the quiz stage
+                        setBgClass('');
+                        setShowFact(false);
+                        // We could load previous answers here if we wanted persistent quiz state across navigation,
+                        // but re-taking the quiz is usually fine.
+                    } else {
+                        const savedChoiceIndex = userChoices.findIndex(c => c.stageId === currentScenario.id);
+                        if (savedChoiceIndex !== -1) {
+                             const savedChoice = userChoices[savedChoiceIndex].choice;
+                             setCurrentChoice(savedChoice);
+                             setShowFact(true);
+                             applyBgClass(savedChoice);
+                        } else {
+                             setCurrentChoice(null);
+                             setShowFact(false);
+                             setBgClass('');
+                        }
+                    }
+                 }
+            }, [stage]);
+
+            const applyBgClass = (choice) => {
+                 if (!choice) return;
+                 if (choice.colorClass.includes('red')) setBgClass('bg-choice-red');
+                 else if (choice.colorClass.includes('blue')) setBgClass('bg-choice-blue');
+                 else if (choice.colorClass.includes('purple')) setBgClass('bg-choice-purple');
+                 else if (choice.colorClass.includes('green')) setBgClass('bg-choice-green');
+                 else if (choice.colorClass.includes('pink')) setBgClass('bg-choice-pink');
+                 else if (choice.colorClass.includes('white') || choice.colorClass.includes('gray')) setBgClass('bg-choice-white');
+                 else setBgClass('bg-choice-gray');
+            }
+
+            const startGame = () => {
+                setStage(1);
+            };
+
+            const handleChoice = (choice) => {
+                setCurrentChoice(choice);
+                setShowFact(true);
+                applyBgClass(choice);
+                
+                // Update or add the choice for the current stage
+                const currentScenarioId = scenarios[stage - 1].id;
+                const existingChoiceIndex = userChoices.findIndex(c => c.stageId === currentScenarioId);
+                
+                let newChoices = [...userChoices];
+                if (existingChoiceIndex !== -1) {
+                    newChoices[existingChoiceIndex] = { stageId: currentScenarioId, scenario: scenarios[stage-1].title, choice: choice };
+                } else {
+                    newChoices.push({ stageId: currentScenarioId, scenario: scenarios[stage-1].title, choice: choice });
+                }
+                setUserChoices(newChoices);
+            };
+
+            const handleQuizSelect = (questionIndex, option) => {
+                setQuizAnswers({
+                    ...quizAnswers,
+                    [questionIndex]: option
+                });
+            };
+
+            const submitQuiz = () => {
+                setQuizSubmitted(true);
+                setShowFact(true); // Treat the results view as the "fact" view for navigation
+                
+                // Record the quiz completion in userChoices so 'nextStage' works correctly
+                const currentScenarioId = scenarios[stage - 1].id;
+                const existingChoiceIndex = userChoices.findIndex(c => c.stageId === currentScenarioId);
+                let newChoices = [...userChoices];
+                const quizChoice = { label: "Completed Quiz", colorClass: "bg-slate-500", fact: "Quiz completed." };
+                if (existingChoiceIndex !== -1) {
+                    newChoices[existingChoiceIndex] = { stageId: currentScenarioId, scenario: scenarios[stage-1].title, choice: quizChoice };
+                } else {
+                    newChoices.push({ stageId: currentScenarioId, scenario: scenarios[stage-1].title, choice: quizChoice });
+                }
+                setUserChoices(newChoices);
+            };
+
+            const nextStage = () => {
+                if (stage < scenarios.length) {
+                    setStage(stage + 1);
+                } else {
+                    setStage(scenarios.length + 1); // Go to conclusion
+                }
+            };
+            
+            const prevStage = () => {
+                 if (stage > 0) {
+                     setStage(stage - 1);
+                 }
+            };
+
+            const resetGame = () => {
+                setStage(0);
+                setUserChoices([]);
+                setBgClass('');
+                setShowFact(false);
+                setCurrentChoice(null);
+                setQuizAnswers({});
+                setQuizSubmitted(false);
+            };
+
+            // INTRO SCREEN
+            if (stage === 0) {
+                return (
+                    <div className="min-h-screen flex flex-col items-center justify-center p-8 text-center fade-in">
+                        <div className="max-w-4xl">
+                            <h3 className="text-2xl font-bold text-blue-400 tracking-widest uppercase mb-4">Unit 7: 40-Minute Lesson Intro</h3>
+                            <i className="fas fa-eye text-7xl mb-6 text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-purple-400 to-blue-500"></i>
+                            <h1 className="text-5xl md:text-7xl font-extrabold mb-6 tracking-tight">The Color Instinct</h1>
+                            <p className="text-xl md:text-2xl text-slate-300 mb-10 font-light leading-relaxed">
+                                Are our reactions to color learned from culture, or built into our biology? <br/> Let's test your instincts in 5 interactive phases.
+                            </p>
+                            <button 
+                                onClick={startGame}
+                                className="bg-white text-slate-900 text-2xl font-bold py-4 px-12 rounded-full hover:scale-105 transition-transform shadow-[0_0_20px_rgba(255,255,255,0.3)]"
+                            >
+                                Start Lesson
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            // CONCLUSION SCREEN (Activities 4, 5, 6)
+            if (stage > scenarios.length) {
+                return (
+                    <div className="min-h-screen p-6 md:p-12 fade-in overflow-y-auto flex flex-col">
+                        <div className="max-w-5xl mx-auto flex-grow">
+                            <header className="text-center mb-8">
+                                <h2 className="text-4xl md:text-5xl font-extrabold mb-3 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">Simulation Complete</h2>
+                                <p className="text-xl text-slate-300">You've successfully completed Activities 1, 2, and 3!</p>
+                            </header>
+
+                            <div className="bg-gradient-to-r from-blue-900 to-indigo-900 rounded-3xl p-8 shadow-2xl slide-up delay-1 border border-blue-500/30 mb-8">
+                                <div className="flex flex-col md:flex-row justify-between items-center mb-6">
+                                    <h3 className="text-2xl font-bold text-emerald-400 uppercase tracking-widest"><i className="fas fa-comments mr-3"></i>Activity 6: Speaking Task</h3>
+                                    <span className="bg-blue-800 text-blue-200 py-1 px-4 rounded-full text-sm font-bold mt-4 md:mt-0">Pair Work</span>
+                                </div>
+                                <p className="text-2xl font-medium text-white mb-8">Discuss with your partner: What do different colors mean to you? Use these Key Phrases:</p>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left mb-8">
+                                    <div className="bg-slate-800/80 p-5 rounded-xl border-l-4 border-emerald-400 text-xl font-mono text-emerald-100 shadow-inner">
+                                        "A <span className="text-white">___</span> is a symbol of <span className="text-white">___</span>."
+                                    </div>
+                                    <div className="bg-slate-800/80 p-5 rounded-xl border-l-4 border-emerald-400 text-xl font-mono text-emerald-100 shadow-inner">
+                                        "<span className="text-white">___</span> has a strong association with <span className="text-white">___</span>."
+                                    </div>
+                                    <div className="bg-slate-800/80 p-5 rounded-xl border-l-4 border-emerald-400 text-xl font-mono text-emerald-100 shadow-inner">
+                                        "<span className="text-white">___</span> is the traditional color for <span className="text-white">___</span>."
+                                    </div>
+                                    <div className="bg-slate-800/80 p-5 rounded-xl border-l-4 border-emerald-400 text-xl font-mono text-emerald-100 shadow-inner">
+                                        "The color <span className="text-white">___</span> is connected with <span className="text-white">___</span>."
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="text-center slide-up delay-2">
+                                <h3 className="text-3xl font-bold text-white mb-4"><i className="fas fa-video text-red-500 mr-3"></i>Activities 4 & 5: Factflix Video</h3>
+                                <p className="text-xl text-slate-300 mb-6">Open your books to Page 71. Let's watch the video and check our answers!</p>
+                            </div>
+                        </div>
+                        
+                        {/* Navigation Footer for Conclusion Screen */}
+                        <div className="max-w-5xl mx-auto w-full mt-8 flex justify-between items-center slide-up delay-3">
+                             <button 
+                                onClick={prevStage}
+                                className="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 px-8 rounded-full border border-slate-600 transition-colors flex items-center"
+                            >
+                                <i className="fas fa-arrow-left mr-2"></i> Previous
+                            </button>
+                            <button onClick={resetGame} className="text-slate-500 hover:text-white underline font-medium text-sm">Restart Lesson Flow</button>
+                        </div>
+                    </div>
+                );
+            }
+
+            // SCENARIO SCREENS
+            const currentScenario = scenarios[stage - 1];
+
+            return (
+                <div className={`min-h-screen flex flex-col p-6 md:p-12 transition-colors duration-500 ${bgClass}`}>
+                    <div className="flex-grow flex items-center justify-center">
+                        <div className="max-w-5xl w-full text-center fade-in" key={`${currentScenario.id}-${showFact}`}>
+                            
+                            {/* Header Label */}
+                            <div className="mb-6">
+                                <span className="bg-slate-800 text-emerald-400 font-bold tracking-widest uppercase py-2 px-6 rounded-full text-sm border border-slate-700">
+                                    {currentScenario.phase}
+                                </span>
+                            </div>
+
+                            <div className="mb-6 inline-block p-5 bg-slate-800/50 rounded-full border border-slate-700 shadow-2xl">
+                                <i className={`${currentScenario.icon} text-5xl text-slate-200`}></i>
+                            </div>
+                            
+                            <h2 className="text-3xl font-bold text-white mb-6 leading-tight">
+                                {currentScenario.title}
+                            </h2>
+
+                            {!currentScenario.isQuiz && (
+                                <p className="text-2xl font-medium text-slate-300 mb-8 leading-tight">
+                                    {currentScenario.text}
+                                </p>
+                            )}
+
+                            {/* Quiz View (Activity 3) */}
+                            {currentScenario.isQuiz && (
+                                <div className="text-left mt-8">
+                                    <p className="text-xl font-medium text-slate-300 mb-6 text-center">
+                                        {currentScenario.text}
+                                    </p>
+                                    
+                                    {!quizSubmitted ? (
+                                        <div className="space-y-6">
+                                            {currentScenario.quizQuestions.map((q, qIndex) => (
+                                                <div key={qIndex} className="bg-slate-800/60 p-6 rounded-2xl border border-slate-700">
+                                                    <p className="text-lg font-semibold text-white mb-4">
+                                                        <span className="text-emerald-400 mr-2">{qIndex + 1}.</span> {q.prompt}
+                                                    </p>
+                                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                                        {q.options.map((opt, optIndex) => {
+                                                            let optColorClass = "bg-slate-700 hover:bg-slate-600 text-white";
+                                                            if (opt === "Purple") optColorClass = "bg-purple-900/50 hover:bg-purple-700 text-purple-100 border border-purple-500/30";
+                                                            if (opt === "Green") optColorClass = "bg-green-900/50 hover:bg-green-700 text-green-100 border border-green-500/30";
+                                                            if (opt === "White") optColorClass = "bg-slate-200 hover:bg-white text-slate-900 border border-slate-400";
+                                                            if (opt === "Red") optColorClass = "bg-red-900/50 hover:bg-red-700 text-red-100 border border-red-500/30";
+
+                                                            const isSelected = quizAnswers[qIndex] === opt;
+                                                            const selectedClass = isSelected ? "ring-4 ring-emerald-400 transform scale-105" : "";
+
+                                                            return (
+                                                                <button
+                                                                    key={optIndex}
+                                                                    onClick={() => handleQuizSelect(qIndex, opt)}
+                                                                    className={`py-3 px-4 rounded-xl font-bold transition-all ${optColorClass} ${selectedClass}`}
+                                                                >
+                                                                    {opt}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                            
+                                            <div className="text-center mt-8">
+                                                <button 
+                                                    onClick={submitQuiz}
+                                                    disabled={Object.keys(quizAnswers).length < currentScenario.quizQuestions.length}
+                                                    className={`py-4 px-12 rounded-full text-xl font-bold transition-all shadow-xl ${
+                                                        Object.keys(quizAnswers).length === currentScenario.quizQuestions.length
+                                                            ? "bg-emerald-500 hover:bg-emerald-600 text-white hover:scale-105"
+                                                            : "bg-slate-600 text-slate-400 cursor-not-allowed"
+                                                    }`}
+                                                >
+                                                    Check Answers
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="slide-up bg-slate-900/90 rounded-3xl p-8 border border-slate-700 shadow-2xl">
+                                            <h3 className="text-2xl font-bold text-white mb-6 text-center border-b border-slate-700 pb-4">Results</h3>
+                                            
+                                            <div className="space-y-4 mb-8">
+                                                {currentScenario.quizQuestions.map((q, qIndex) => {
+                                                    const isCorrect = quizAnswers[qIndex] === q.correct;
+                                                    return (
+                                                        <div key={qIndex} className="flex flex-col md:flex-row items-center justify-between bg-slate-800/80 p-4 rounded-xl border border-slate-700">
+                                                            <p className="text-lg text-slate-300 md:w-2/3 text-center md:text-left mb-2 md:mb-0">"{q.prompt}"</p>
+                                                            <div className="flex items-center space-x-4">
+                                                                <span className="text-slate-400 text-sm">You answered: <span className="font-bold text-white">{quizAnswers[qIndex]}</span></span>
+                                                                {isCorrect ? (
+                                                                    <span className="bg-emerald-900/50 text-emerald-400 px-3 py-1 rounded-full font-bold border border-emerald-500/50"><i className="fas fa-check mr-1"></i> Correct</span>
+                                                                ) : (
+                                                                    <span className="bg-red-900/50 text-red-400 px-3 py-1 rounded-full font-bold border border-red-500/50"><i className="fas fa-times mr-1"></i> {q.correct}</span>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+
+                                            <div className="bg-blue-900/40 p-4 rounded-xl mb-8">
+                                                <h4 className="text-sm font-bold text-blue-400 uppercase tracking-widest mb-1"><i className="fas fa-users mr-2"></i>Class Discussion Prompt:</h4>
+                                                <p className="text-xl text-blue-100 italic text-center">"{currentScenario.discussion}"</p>
+                                            </div>
+
+                                            <div className="text-center md:hidden">
+                                                <button 
+                                                    onClick={nextStage}
+                                                    className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-10 rounded-full text-xl shadow-lg transition-transform hover:scale-105"
+                                                >
+                                                    Next Phase <i className="fas fa-arrow-right ml-2"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            
+                            {/* Standard Choices View (Not Quiz) */}
+                            {!currentScenario.isQuiz && !showFact ? (
+                                <div className="flex flex-col md:flex-row justify-center gap-4 mt-10">
+                                    {currentScenario.choices.map((choice, index) => (
+                                        <button 
+                                            key={index}
+                                            onClick={() => handleChoice(choice)}
+                                            className={`flex-1 py-6 px-6 rounded-2xl text-xl md:text-2xl font-bold shadow-xl transition-all transform hover:-translate-y-1 hover:shadow-2xl border border-white/10 ${choice.colorClass}`}
+                                        >
+                                            {choice.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            ) : !currentScenario.isQuiz && showFact ? (
+                                <div className="mt-8 slide-up bg-slate-900/90 rounded-3xl p-8 border border-slate-700 shadow-2xl text-left">
+                                    <h3 className="text-xl text-slate-400 uppercase tracking-widest font-bold mb-2">The Science & Culture:</h3>
+                                    <p className="text-2xl font-medium text-white mb-6 border-l-4 border-blue-500 pl-4">{currentChoice.fact}</p>
+                                    
+                                    <div className="bg-blue-900/40 p-4 rounded-xl mb-8">
+                                        <h4 className="text-sm font-bold text-blue-400 uppercase tracking-widest mb-1"><i className="fas fa-users mr-2"></i>Class Discussion Prompt:</h4>
+                                        <p className="text-xl text-blue-100 italic">"{currentScenario.discussion}"</p>
+                                    </div>
+
+                                    <div className="text-center md:hidden">
+                                        <button 
+                                            onClick={nextStage}
+                                            className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-10 rounded-full text-xl shadow-lg transition-transform hover:scale-105"
+                                        >
+                                            Next Phase <i className="fas fa-arrow-right ml-2"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : null}
+                        </div>
+                    </div>
+                    
+                    {/* Persistent Navigation Footer */}
+                    <div className="max-w-5xl mx-auto w-full flex justify-between items-center mt-8">
+                         <button 
+                            onClick={prevStage}
+                            className="bg-slate-800/80 hover:bg-slate-700 text-slate-300 font-bold py-3 px-8 rounded-full border border-slate-600 transition-colors flex items-center shadow-lg backdrop-blur-sm"
+                        >
+                            <i className="fas fa-arrow-left mr-2"></i> Previous
+                        </button>
+                        
+                        {/* Only show Next button in footer if fact is revealed or quiz submitted */}
+                        {showFact && (
+                             <button 
+                                onClick={nextStage}
+                                className="hidden md:flex bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-10 rounded-full text-xl shadow-lg transition-transform hover:scale-105 items-center"
+                            >
+                                Continue to Next Phase <i className="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        )}
+                        
+                        {/* Spacer if next isn't showing to keep 'Previous' on the left */}
+                        {!showFact && <div className="hidden md:block w-32"></div>}
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
